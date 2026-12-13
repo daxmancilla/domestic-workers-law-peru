@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+type: software
+title: "Did Peru's 2020 domestic workers law formalise domestic work? Evidence from the ENAHO"
+abstract: >-
+  R code and report evaluating Peru's Law 31047 on domestic workers with the
+  ENAHO 2015-2024: difference-in-differences with a propensity-score reweighted
+  comparison group, department and month fixed effects, wild cluster bootstrap
+  inference with Webb weights, event study, placebo and subgroup estimates.
+authors:
+  - family-names: "Mancilla Paucar"
+    given-names: "Dax Kevin"
+    orcid: "https://orcid.org/0009-0005-2070-996X"
+repository-code: "https://github.com/daxmancilla/domestic-workers-law-peru"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-13"
+keywords:
+  - difference-in-differences
+  - impact evaluation
+  - domestic workers
+  - labour informality
+  - ENAHO
+  - Peru
+  - R

@@ -1,0 +1,377 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{needspace}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{azul}{HTML}{1F4E79}
+\titleformat{\section}{\large\bfseries\color{azul}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{azul}}{\thesubsection}{0.6em}{}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setstretch{1.12}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Efectos de la Ley 31047 de las trabajadoras y trabajadores del hogar}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\graphicspath{{../resultados/figuras/}}
+
+\input{tablas/cifras.tex}
+
+\newcommand{\nota}[1]{\par\vspace{4pt}{\footnotesize\setlength{\parskip}{0pt}\raggedright #1\par}}
+
+\begin{document}
+
+%----------------------------------------------------------------------------
+\begin{titlepage}
+\vspace*{3cm}
+{\color{azul}\rule{\textwidth}{1pt}}\\[0.6cm]
+{\LARGE\bfseries Efectos de la Ley 31047 sobre la formalización laboral de las trabajadoras del hogar en el Perú\par}
+\vspace{0.6cm}
+{\large Evaluación con diferencias en diferencias y grupo de comparación reponderado, ENAHO 2015-2024\par}
+\vspace{0.4cm}
+{\color{azul}\rule{\textwidth}{1pt}}\\[2.5cm]
+{\large Dax Mancilla\par}
+\vspace{0.3cm}
+{\normalsize Economista\par}
+\vfill
+{\normalsize Madrid, diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------------
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+La Ley 31047, publicada el 1 de octubre de 2020, cambió el régimen de las trabajadoras y trabajadores del hogar. Fijó la RMV como piso salarial y exigió un contrato escrito registrado ante el MTPE. También duplicó las vacaciones y elevó las gratificaciones a una remuneración completa. Este documento estima sus efectos sobre la formalización y las condiciones de trabajo de las mujeres de 18 a 64 años que trabajan en hogares, con la ENAHO de 2015 a 2024.
+
+Se compara la evolución de las trabajadoras del hogar con la de asalariadas privadas de empresas de hasta 10 trabajadores con el mismo nivel educativo, antes (2015-2019) y después (2021-2024) de la ley. El grupo de comparación se repondera por puntaje de propensión. El modelo de diferencias en diferencias incluye efectos fijos de departamento y de mes, y los p-valores se calculan con \textit{wild cluster bootstrap}.
+
+Principales resultados:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Más contratos, desde un nivel muy bajo.} La proporción con contrato aumentó \cContrato{} puntos porcentuales (p-valor de \pContrato{}), desde \mContrato{}\,\% antes de la ley. En 2024 solo el 6,1\,\% declaraba tener contrato.
+\item \textbf{Sin efecto sobre la seguridad social.} La afiliación a pensiones y el empleo formal, que depende del seguro de salud pagado por el empleador, no cambiaron frente al grupo de comparación.
+\item \textbf{La mejora salarial es anterior a la ley.} El salario por hora y la proporción que cobra al menos la RMV ya subían más que en el grupo de comparación desde 2015. Un placebo con una ley ficticia en 2017 obtiene efectos parecidos, por lo que la mejora no se puede atribuir a la ley.
+\item \textbf{Indicios de jornadas más cortas.} La proporción con jornadas de más de 48 horas bajó entre 7 y 9 puntos más que en el grupo de comparación, sobre todo en Lima Metropolitana. El resultado no es significativo en la especificación principal.
+\item \textbf{Sin caída del empleo.} El número de trabajadoras del hogar en 2022-2024 fue similar al de 2015-2019.
+\end{itemize}
+
+Se recomienda simplificar y difundir el registro del contrato, revisar los incentivos para la afiliación a EsSalud y a pensiones, y medir el cumplimiento con registros administrativos.
+
+\newpage
+
+%----------------------------------------------------------------------------
+\section{Introducción}
+
+El trabajo del hogar remunerado es una de las ocupaciones con más informalidad en el Perú. En 2015-2019 había en promedio \milesPre{} mil mujeres de 18 a 64 años ocupadas como trabajadoras del hogar, alrededor del \pctOcupPre{}\,\% de las mujeres ocupadas de ese tramo de edad. Antes de la ley, solo el \mFormal{}\,\% tenía un empleo formal según la definición del INEI, el \mPension{}\,\% estaba afiliado a un sistema de pensiones y casi ninguna tenía contrato (\mContrato{}\,\%).
+
+La Ley 31047, publicada el 1 de octubre de 2020, reemplazó a la Ley 27986 de 2003. La nueva ley igualó los derechos de las trabajadoras del hogar con los del régimen general en varios puntos. Fijó la remuneración mínima vital (RMV) como piso, duplicó las vacaciones y elevó las gratificaciones. Además, exige un contrato escrito registrado ante el Ministerio de Trabajo y Promoción del Empleo (MTPE). Su reglamento se aprobó en abril de 2021.
+
+Este informe estima el efecto de la ley sobre la formalización y las condiciones de trabajo de las trabajadoras del hogar. Los resultados que se miden son contar con contrato, la afiliación a un sistema de pensiones, el empleo formal, cobrar al menos la RMV por hora, el salario por hora y las jornadas de más de 48 horas. El diseño compara la evolución de las trabajadoras del hogar con la de asalariadas privadas de empresas pequeñas y bajo nivel educativo, antes (2015-2019) y después (2021-2024) de la ley. El grupo de comparación se reponderó para que se parezca a las trabajadoras del hogar en edad, educación, área de residencia, región y otras características.
+
+El informe se organiza así. La sección 2 resume los cambios de la ley. La sección 3 revisa la evidencia previa. La sección 4 describe los datos y la sección 5 la estrategia de estimación. La sección 6 presenta los resultados, la sección 7 las limitaciones y la sección 8 las conclusiones y recomendaciones.
+
+%----------------------------------------------------------------------------
+\section{La Ley 31047 y sus diferencias con la Ley 27986}
+
+El cuadro~\ref{tab:ley} compara los dos regímenes. La Ley 27986 ya fijaba una jornada máxima de 8 horas diarias o 48 semanales. Sus beneficios eran menores que los del régimen general: 15 días de vacaciones, gratificaciones del 50\,\% de la remuneración mensual y una compensación por tiempo de servicios (CTS) de 15 días por año. La remuneración se pactaba entre las partes, sin un piso explícito.
+
+\begin{table}[H]
+\centering
+\caption{Principales cambios de la Ley 31047 frente a la Ley 27986}
+\label{tab:ley}
+\small
+\begin{tabular}{p{3.2cm}p{5.2cm}p{6.2cm}}
+\toprule
+Aspecto & Ley 27986 (2003) & Ley 31047 (2020) \\
+\midrule
+Contrato & No exigía contrato escrito & Escrito, por duplicado y registrado por el empleador en el aplicativo del MTPE en un plazo de tres días hábiles (art.~5) \\
+Remuneración & Pactada entre las partes & No menor que la RMV por jornada completa; proporcional si el trabajo es por horas (art.~6) \\
+Edad mínima & -- & 18 años (art.~7) \\
+Gratificaciones & 50\,\% de la remuneración mensual & Una remuneración mensual completa en julio y en diciembre (art.~9) \\
+CTS & 15 días por año de servicios & Según el régimen general (art.~9) \\
+Jornada & 8 horas diarias o 48 semanales & 8 horas diarias y 48 semanales; sobretiempo voluntario (art.~10) \\
+Vacaciones & 15 días & 30 días calendario (art.~11) \\
+Seguridad social & -- & Afiliación regular a EsSalud con aporte del empleador; afiliación obligatoria a un sistema de pensiones (art.~19) \\
+\bottomrule
+\end{tabular}
+\nota{Fuente: Ley 31047 (El Peruano, 1 de octubre de 2020) y Ley 27986. Elaboración propia. Un guion indica que el punto no se recoge en este cuadro.}
+\end{table}
+
+La ley tiene antecedentes que conviene considerar en la evaluación. El Perú depositó la ratificación del Convenio 189 de la Organización Internacional del Trabajo (OIT) sobre las trabajadoras y los trabajadores domésticos el 26 de noviembre de 2018. El convenio entró en vigor para el país un año después. La discusión pública sobre los derechos de este grupo empezó antes de la nueva ley, y eso puede haber cambiado algunas prácticas desde 2018.
+
+%----------------------------------------------------------------------------
+\section{Evidencia previa}
+
+Varios países de América Latina y África reformaron la regulación del trabajo del hogar en las últimas dos décadas. La evaluación más citada es la de \citet{dinkelman2012}, sobre la introducción de un salario mínimo para las trabajadoras domésticas en Sudáfrica en 2002. Con diferencias en diferencias y una medida de intensidad regional, encuentran que los salarios subieron, que las horas bajaron poco y que el empleo no cayó. También encuentran que aumentó la proporción de trabajadoras con contrato escrito, aunque el cumplimiento de la ley fue incompleto.
+
+Para el Perú, \citet{perez2017} describen con la ENAHO de 2004-2013 a las trabajadoras del hogar. Encuentran que su número y la modalidad cama adentro venían bajando, y que sus brechas de derechos frente a otros trabajadores seguían siendo grandes. El informe de la \citet{oit2021} sobre los diez años del Convenio 189 documenta avances legales en la región y una formalización que sigue siendo baja.
+
+En la literatura sobre informalidad, \citet{maloney2004} sostiene que parte del empleo informal es una elección de trabajadores y empleadores, que comparan los costos y los beneficios de la formalidad. Si es así, una ley que encarece el empleo formal sin cambiar la fiscalización puede tener poco efecto sobre la formalización. En lo metodológico, este informe combina diferencias en diferencias con reponderación por puntaje de propensión, en la línea de \citet{abadie2005} y \citet{santanna2020}. La inferencia con pocos grupos sigue a \citet{cameron2008} y \citet{webb2023}, y la lectura de las tendencias previas sigue a \citet{roth2022}.
+
+%----------------------------------------------------------------------------
+\section{Datos}
+
+Se usa el módulo de empleo e ingresos (módulo 500) de la Encuesta Nacional de Hogares (ENAHO) del Instituto Nacional de Estadística e Informática (INEI) de 2015 a 2024. Se excluye 2020 por dos razones. Fue el año de la pandemia, con trabajo de campo telefónico en varios meses. Además, la ley se publicó en octubre de ese año. La muestra incluye a mujeres ocupadas de 18 a 64 años con educación hasta secundaria completa.
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Grupo tratado:} trabajadoras del hogar (categoría ocupacional p507~=~6).
+\item \textbf{Grupo de comparación:} asalariadas privadas (empleadas u obreras de empresas privadas) en empresas de hasta 10 trabajadores. Comparten con las trabajadoras del hogar el bajo nivel educativo, la alta informalidad y los salarios cercanos a la RMV, pero la Ley 31047 no las afecta.
+\end{itemize}
+
+La muestra de análisis tiene \nTotal{} observaciones: \nTratadas{} trabajadoras del hogar y \nComparacion{} asalariadas del grupo de comparación. Los resultados se definen así:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Contrato:} declara un contrato de cualquier tipo (p511a de 1 a 6).
+\item \textbf{Pensiones:} está afiliada a algún sistema de pensiones (p558a5 distinto de ``no está afiliado'').
+\item \textbf{Empleo formal:} variable de informalidad del INEI (ocupinf). En el caso de los asalariados, el INEI considera formal al que cuenta con seguro de salud pagado por el empleador. El módulo 500 de 2024 no incluye esta variable, por lo que este resultado se estima con datos de 2015-2023.
+\item \textbf{Salario por hora igual o mayor que la RMV por hora:} el salario nominal mensual dividido entre las horas mensuales, comparado con la RMV vigente en el mes de la entrevista dividida entre 208 horas (48 horas semanales). Así se comparan también las jornadas parciales, como establece el artículo~6 de la ley.
+\item \textbf{Salario por hora:} en logaritmos.
+\item \textbf{Horas semanales} y \textbf{jornada de más de 48 horas}, en la ocupación principal.
+\end{itemize}
+
+El salario nominal mensual se calcula con el monto que declara la trabajadora (p524a1) y su frecuencia de pago (p523). No se usa el ingreso imputado del INEI (i524a1) porque está deflactado dentro de cada año, lo que lo hace inadecuado para compararlo con la RMV vigente. El salario solo incluye pagos monetarios. No incluye la alimentación ni el alojamiento que reciben las trabajadoras cama adentro.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{F2_numero_trabajadoras.png}
+\caption{Mujeres de 18 a 64 años ocupadas como trabajadoras del hogar, 2015-2024 (miles)}
+\label{fig:numero}
+\nota{Fuente: INEI, ENAHO 2015-2024 (módulo 500). Elaboración propia con el factor de expansión.}
+\end{figure}
+
+El número de trabajadoras del hogar se mantuvo estable (figura~\ref{fig:numero}). Cayó en 2021, con la pandemia, y en 2022-2024 volvió a un promedio de \milesPost{} mil, similar al de 2015-2019. Su peso en el empleo femenino pasó de \pctOcupPre{}\,\% a \pctOcupPost{}\,\%. La proporción que vive en el hogar donde trabaja (cama adentro) bajó de \pctCamaAdentroPre{}\,\% a \pctCamaAdentroPost{}\,\%.
+
+%----------------------------------------------------------------------------
+\section{Estrategia de estimación}
+
+Se estima un modelo de diferencias en diferencias:
+\begin{equation}
+y_{it} = \beta \,(\text{Hogar}_i \times \text{Post}_t) + \gamma\,\text{Hogar}_i + X_{it}'\delta + \mu_{d} + \tau_{m} + \varepsilon_{it}
+\end{equation}
+donde $y_{it}$ es el resultado de la persona $i$ entrevistada en el mes $t$; $\text{Hogar}_i$ vale 1 para las trabajadoras del hogar; $\text{Post}_t$ vale 1 en 2021-2024; $X_{it}$ incluye edad, edad al cuadrado, nivel educativo, área urbana, autoidentificación quechua, aimara o amazónica y ser jefa de hogar; $\mu_d$ son efectos fijos de departamento y $\tau_m$ efectos fijos de mes y año de entrevista. El coeficiente $\beta$ mide el cambio en la brecha entre las trabajadoras del hogar y el grupo de comparación después de la ley.
+
+\textbf{Reponderación.} Las trabajadoras del hogar son, en promedio, mayores que las asalariadas del grupo de comparación y viven más en Lima Metropolitana. Para acercar ambos grupos, se estima cada año un modelo de probabilidad de ser trabajadora del hogar en función de edad, educación, área, dominio geográfico, autoidentificación étnica y jefatura del hogar. Las asalariadas del grupo de comparación reciben un peso $p/(1-p)$, que da más importancia a las que se parecen a las trabajadoras del hogar. Los pesos se recortan en el percentil 99 de cada año y se multiplican por el factor de expansión. El cuadro~\ref{tab:balance} del anexo muestra que, después de reponderar, todas las diferencias estandarizadas quedan por debajo de 0,05.
+
+\textbf{Inferencia.} Los errores estándar se agrupan por departamento (25 grupos). Con pocos grupos, los errores agrupados convencionales pueden subestimar la incertidumbre, por lo que los p-valores que se usan para la inferencia provienen de un \textit{wild cluster bootstrap} restringido con pesos de Webb (999 repeticiones).
+
+\textbf{Supuesto de identificación.} Sin la ley, la brecha entre los dos grupos habría evolucionado igual que antes. Esto se evalúa con un estudio de eventos por año, con 2019 como año de referencia, y con un placebo que simula una ley en 2017 usando solo los años previos.
+
+%----------------------------------------------------------------------------
+\section{Resultados}
+
+\subsection{Evolución de los indicadores}
+
+El cuadro~\ref{tab:desc} compara los indicadores antes y después de la ley. Entre las trabajadoras del hogar, la proporción con contrato pasó de 0,5\,\% a 3,7\,\%, mientras que en el grupo de comparación bajó de 9,8\,\% a 8,9\,\%. La afiliación a pensiones y el empleo formal subieron poco en ambos grupos. La proporción que cobra al menos la RMV por hora aumentó en los dos grupos, algo más entre las trabajadoras del hogar. La proporción con jornadas de más de 48 horas bajó de 35,7\,\% a 29,2\,\% entre las trabajadoras del hogar y se mantuvo en el grupo de comparación.
+
+\begin{table}[H]
+\centering
+\caption{Indicadores laborales antes y después de la Ley 31047}
+\label{tab:desc}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tablas/cuadro1_descriptivos.tex}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Mujeres ocupadas de 18 a 64 años con educación hasta secundaria completa. El grupo de comparación son asalariadas privadas de empresas de hasta 10 trabajadores, reponderadas por puntaje de propensión. Empleo formal: 2021-2023. El salario mensual es nominal.}
+\end{table}
+
+La figura~\ref{fig:evolucion} muestra la evolución año por año. El aumento de los contratos entre las trabajadoras del hogar empezó en 2018, aunque fue pequeño, y se acentuó después de la ley. El empleo formal de las trabajadoras del hogar tuvo un salto en 2019 (11,9\,\%) que no se mantuvo. En la proporción que cobra al menos la RMV, las trabajadoras del hogar ya mejoraban frente al grupo de comparación antes de la ley.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{F1_evolucion_indicadores.png}
+\caption{Indicadores laborales de las trabajadoras del hogar y del grupo de comparación, 2015-2024}
+\label{fig:evolucion}
+\nota{Fuente: INEI, ENAHO 2015-2024. La franja gris marca 2020, excluido del análisis; la línea discontinua, la publicación de la ley (octubre de 2020). El empleo formal de 2024 no está disponible.}
+\end{figure}
+
+La figura~\ref{fig:salario} compara el salario por hora de las trabajadoras del hogar con la RMV por hora. En 2017-2019, el 61,2\,\% ganaba menos que la RMV por hora y el 5,4\,\% cobraba entre 1 y 1,05 veces la RMV. En 2022-2024 esas cifras fueron 52,7\,\% y 6,8\,\%. La concentración en la RMV es algo mayor después de la ley, pero más de la mitad de las trabajadoras sigue por debajo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{F3_salario_relativo_rmv.png}
+\caption{Salario por hora de las trabajadoras del hogar en relación con la RMV por hora}
+\label{fig:salario}
+\nota{Fuente: INEI, ENAHO 2017-2019 y 2022-2024. La RMV por hora es la RMV vigente en el mes de la entrevista dividida entre 208 horas. Se excluyen salarios mayores que 2,5 veces la RMV por hora.}
+\end{figure}
+
+\subsection{Efectos estimados}
+
+El cuadro~\ref{tab:res} presenta las estimaciones de diferencias en diferencias.
+
+\begin{table}[H]
+\centering
+\caption{Efecto de la Ley 31047 sobre las trabajadoras del hogar}
+\label{tab:res}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tablas/cuadro2_resultados.tex}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Coeficiente de la interacción entre ser trabajadora del hogar y el periodo posterior a la ley. Los resultados binarios están en puntos porcentuales; el salario, en puntos logarítmicos ($\times$100, aproximadamente \%); las horas, en horas semanales. Controles: edad, edad al cuadrado, educación, área urbana, autoidentificación étnica y jefatura del hogar; efectos fijos de departamento y de mes de entrevista. E.E.: error estándar agrupado por departamento (25 grupos). $p$ (bootstrap): \textit{wild cluster bootstrap} restringido con pesos de Webb, 999 repeticiones. $^{*}$ $p<0{,}10$; $^{**}$ $p<0{,}05$; $^{***}$ $p<0{,}01$, según el $p$ del bootstrap.}
+\end{table}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Contrato.} La ley aumentó en \cContrato{} puntos porcentuales la proporción de trabajadoras del hogar con contrato (p-valor de \pContrato{}). El efecto es grande frente a una base de \mContrato{}\,\%, pero el nivel sigue siendo muy bajo: menos de 1 de cada 15 trabajadoras declara tener contrato, aunque la ley lo exige para todas.
+\item \textbf{Pensiones y empleo formal.} No hay efecto. Los coeficientes son \cPension{} y \cFormal{} puntos, con p-valores de \pPension{} y \pFormal{}.
+\item \textbf{RMV.} La proporción que cobra al menos la RMV por hora aumentó \cRmv{} puntos más que en el grupo de comparación, pero la diferencia no es significativa (p-valor de \pRmv{}).
+\item \textbf{Salario por hora.} El coeficiente indica un aumento de \cSalario{}\,\% (p-valor de \pSalario{}). Como se ve en la sección~\ref{sec:eventos}, este resultado refleja una tendencia anterior a la ley y no debe leerse como su efecto.
+\item \textbf{Horas.} Las horas semanales bajaron \cHoras{} y la proporción con jornadas de más de 48 horas, \cHorasmax{} puntos. Con el bootstrap, ninguno de los dos es significativo (p-valores de \pHoras{} y \pHorasmax{}).
+\end{itemize}
+
+\subsection{Estudio de eventos}
+\label{sec:eventos}
+
+La figura~\ref{fig:eventos} muestra la diferencia entre los dos grupos en cada año, con 2019 como referencia. Sirve para ver si las brechas ya cambiaban antes de la ley.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{F4_estudio_eventos.png}
+\caption{Estudio de eventos: diferencia anual entre trabajadoras del hogar y grupo de comparación respecto de 2019}
+\label{fig:eventos}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Coeficientes de la interacción entre ser trabajadora del hogar y cada año, con los mismos controles, efectos fijos y pesos que el modelo principal. Intervalos de confianza al 95\,\% con errores agrupados por departamento.}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Contrato.} Antes de la ley los coeficientes son cercanos a cero (entre $-$0,8 y $-$0,2 puntos). Después suben a 1,8 puntos en 2021, 3,5 en 2022, 2,3 en 2023 y 6,2 en 2024. Es el resultado con un patrón más claro.
+\item \textbf{Salario por hora y RMV.} Las trabajadoras del hogar ya cerraban la brecha salarial antes de la ley. Frente a 2019, su salario relativo era 16 puntos logarítmicos menor en 2015 y 4 puntos menor en 2018. Después de la ley la brecha se mantuvo cerca del nivel de 2019 (entre $-$3 y 2 puntos). Lo mismo ocurre con la proporción que cobra al menos la RMV: de $-$12 puntos en 2015 a $-$4 en 2018, y entre $-$7 y $-$1,5 después. El efecto positivo del cuadro~\ref{tab:res} recoge esa tendencia previa.
+\item \textbf{Empleo formal.} Los coeficientes de todos los años, antes y después, están entre $-$7 y $-$5 puntos. Eso se debe a que 2019 fue un año atípico. Frente a 2015-2018, la situación después de la ley es la misma.
+\item \textbf{Jornadas de más de 48 horas.} Los coeficientes previos son positivos (entre 0,7 y 5,4 puntos) y los posteriores negativos (entre $-$8,7 y $-$0,1). Esto sugiere una reducción, aunque los intervalos son amplios.
+\item \textbf{Pensiones.} No hay cambio después de la ley.
+\end{itemize}
+
+\subsection{Robustez}
+
+El cuadro~\ref{tab:rob} repite la estimación con seis variantes.
+
+\begin{table}[H]
+\centering
+\caption{Pruebas de robustez}
+\label{tab:rob}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tablas/cuadro3_robustez.tex}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Misma especificación que el cuadro~\ref{tab:res}, salvo lo indicado. Sin reponderar: solo el factor de expansión. Comparación, cualquier tamaño: asalariadas privadas de empresas de cualquier tamaño. Comparación, ocupaciones elementales: asalariadas privadas en el gran grupo 9 de la clasificación de ocupaciones. En ambos casos los pesos se vuelven a estimar. Tendencia lineal propia: añade una tendencia lineal para las trabajadoras del hogar. Placebo 2017: solo datos de 2015-2019, con 2017-2019 como periodo ``posterior''. Entre paréntesis, p-valores de \textit{wild cluster bootstrap} con 499 repeticiones. $^{*}$ $p<0{,}10$; $^{**}$ $p<0{,}05$; $^{***}$ $p<0{,}01$.}
+\end{table}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Contrato.} El efecto se mantiene entre 4,2 y 5,6 puntos en todas las variantes salvo la que añade una tendencia lineal propia, y el placebo de 2017 no encuentra efecto (0,44 puntos; p-valor de 0,481). Con los grupos de comparación que incluyen empresas más grandes, el coeficiente es similar, pero el error estándar es entre cuatro y seis veces mayor y el efecto deja de ser significativo. En esos grupos el uso de contratos es más frecuente y varía más entre departamentos. La variante con tendencia propia reduce el efecto a 1,17 puntos. Es una prueba exigente: la tendencia se estima con todo el periodo y absorbe un efecto que crece con los años, como ocurre con los contratos (figura~\ref{fig:eventos}).
+\item \textbf{Pensiones y empleo formal.} Ninguna variante encuentra un aumento.
+\item \textbf{Salario y RMV.} El placebo de 2017 encuentra efectos de 7,75\,\% en el salario por hora y de 6,56 puntos en la proporción que cobra al menos la RMV, ambos significativos. Es decir, en años sin ley se obtienen efectos parecidos a los del cuadro~\ref{tab:res}. Con la tendencia propia, los dos coeficientes son negativos y no significativos. Esto confirma que la mejora salarial relativa de las trabajadoras del hogar es anterior a la ley.
+\item \textbf{Jornadas de más de 48 horas.} La reducción está entre 7 y 9 puntos en las variantes sin tendencia propia, y es significativa sin reponderar (p-valor de 0,086) y sin 2021 (p-valor de 0,038). El placebo no encuentra efecto.
+\end{itemize}
+
+\subsection{Heterogeneidad}
+
+El cuadro~\ref{tab:het} estima el efecto por subgrupo. El aumento de los contratos aparece en todos los subgrupos, aunque es mayor en Lima Metropolitana (5,47 puntos) que en el resto del país (2,52) y entre las mayores de 35 años (5,40) que entre las más jóvenes (1,13, no significativo). En las trabajadoras cama adentro, el coeficiente es de 6,65 puntos, con solo 443 observaciones. La reducción de las jornadas de más de 48 horas se concentra en Lima Metropolitana ($-$12,12 puntos). Como se estiman 36 coeficientes, algunos pueden resultar significativos por azar.
+
+\begin{table}[H]
+\centering
+\caption{Efectos por subgrupo}
+\label{tab:het}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{tablas/cuadro4_heterogeneidad.tex}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Misma especificación que el cuadro~\ref{tab:res}, estimada para cada subgrupo. En Lima Metropolitana, donde solo hay un departamento, los errores se agrupan por conglomerado de la encuesta. Cama adentro y cama afuera: cada subgrupo de trabajadoras se compara con todo el grupo de comparación. Entre paréntesis, p-valores de \textit{wild cluster bootstrap} con 499 repeticiones. $^{*}$ $p<0{,}10$; $^{**}$ $p<0{,}05$; $^{***}$ $p<0{,}01$.}
+\end{table}
+
+%----------------------------------------------------------------------------
+\section{Limitaciones}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Pandemia.} El periodo posterior empieza en 2021, cuando el empleo se recuperaba de la caída de 2020. El diseño supone que la pandemia afectó de la misma forma a los dos grupos, una vez controladas sus características. Las trabajadoras del hogar perdieron más empleo en 2020, y su recuperación pudo cambiar la composición del grupo.
+\item \textbf{Tendencias previas.} El salario y el cumplimiento de la RMV ya mejoraban antes de la ley, y el uso de contratos empezó a subir en 2018, cuando se ratificó el Convenio 189. Los efectos sobre el salario no pueden atribuirse a la ley, y el efecto sobre los contratos podría incluir parte de un cambio que había empezado antes.
+\item \textbf{Medición.} La ENAHO no pregunta si el contrato está registrado ante el MTPE, que es lo que exige la ley. El salario no incluye los pagos en especie, importantes en la modalidad cama adentro. La afiliación a pensiones no indica si la trabajadora aporta de forma regular.
+\item \textbf{Empleo formal en 2024.} El módulo 500 de 2024 no incluye la variable de informalidad del INEI, por lo que el efecto sobre el empleo formal se estima solo hasta 2023.
+\item \textbf{Tamaño de muestra.} La ENAHO recoge entre 635 y 845 trabajadoras del hogar por año en la muestra de análisis. Los efectos por subgrupo, sobre todo el de las trabajadoras cama adentro, se estiman con poca precisión.
+\item \textbf{Datos de corte transversal.} No se puede seguir a las mismas trabajadoras en el tiempo, ni saber si la ley llevó a algunas a dejar el trabajo del hogar o a cambiar de modalidad.
+\end{enumerate}
+
+%----------------------------------------------------------------------------
+\needspace{10\baselineskip}
+\section{Conclusiones y recomendaciones}
+
+\subsection{Conclusiones}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item La Ley 31047 aumentó la proporción de trabajadoras del hogar con contrato en unos 4 puntos porcentuales. El aumento aparece después de la ley, crece con los años y se mantiene en casi todas las variantes. Aun así, en 2024 solo el 6,1\,\% de las trabajadoras declaraba tener contrato, aunque la ley lo exige para todas.
+\item La ley no aumentó la afiliación a pensiones ni el empleo formal medido por el INEI, que depende del seguro de salud pagado por el empleador. Más de nueve de cada diez trabajadoras del hogar siguen en la informalidad.
+\item El salario por hora y el cumplimiento de la RMV mejoraron más entre las trabajadoras del hogar que en el grupo de comparación, pero esa mejora empezó antes de la ley. El estudio de eventos y el placebo indican que no se puede atribuir a la ley.
+\item Hay indicios de una reducción de las jornadas de más de 48 horas, de 7 a 9 puntos, concentrada en Lima Metropolitana. El resultado no es significativo en la especificación principal y debe confirmarse con más años de datos.
+\item El número de trabajadoras del hogar no cayó después de la ley. En 2022-2024 fue similar al de 2015-2019.
+\end{enumerate}
+
+\subsection{Recomendaciones}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item Difundir el registro del contrato entre los empleadores y simplificarlo. La brecha entre lo que exige la ley y lo que declaran las trabajadoras es muy grande.
+\item Revisar los incentivos del empleador para inscribir a la trabajadora en EsSalud y en un sistema de pensiones. La ley no cambió esa decisión, que depende de los costos y de la probabilidad de fiscalización.
+\item Usar el registro de contratos del MTPE y los registros de aseguradas de EsSalud para medir el cumplimiento de forma directa y seguirlo cada año.
+\item Incluir en la ENAHO una pregunta sobre el registro del contrato y sobre los pagos en especie, para evaluar mejor la ley.
+\end{enumerate}
+
+%----------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\small
+\bibitem[Abadie(2005)]{abadie2005} Abadie, A. (2005). Semiparametric difference-in-differences estimators. \textit{The Review of Economic Studies}, 72(1), 1--19.
+\bibitem[Cameron et~al.(2008)]{cameron2008} Cameron, A. C., Gelbach, J. B. y Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. \textit{The Review of Economics and Statistics}, 90(3), 414--427.
+\bibitem[Dinkelman y Ranchhod(2012)]{dinkelman2012} Dinkelman, T. y Ranchhod, V. (2012). Evidence on the impact of minimum wage laws in an informal sector: Domestic workers in South Africa. \textit{Journal of Development Economics}, 99(1), 27--45.
+\bibitem[Maloney(2004)]{maloney2004} Maloney, W. F. (2004). Informality revisited. \textit{World Development}, 32(7), 1159--1178.
+\bibitem[OIT(2021)]{oit2021} Organización Internacional del Trabajo (2021). \textit{Making decent work a reality for domestic workers: Progress and prospects ten years after the adoption of the Domestic Workers Convention, 2011 (No.~189)}. Ginebra: OIT.
+\bibitem[Pérez y Llanos(2017)]{perez2017} Pérez, L. M. y Llanos, P. M. (2017). Vulnerable women in a thriving country: An analysis of twenty-first-century domestic workers in Peru and recommendations for future research. \textit{Latin American Research Review}, 52(4), 552--570.
+\bibitem[Roth(2022)]{roth2022} Roth, J. (2022). Pretest with caution: Event-study estimates after testing for parallel trends. \textit{American Economic Review: Insights}, 4(3), 305--322.
+\bibitem[Sant'Anna y Zhao(2020)]{santanna2020} Sant'Anna, P. H. C. y Zhao, J. (2020). Doubly robust difference-in-differences estimators. \textit{Journal of Econometrics}, 219(1), 101--122.
+\bibitem[Webb(2023)]{webb2023} Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors. \textit{Canadian Journal of Economics}, 56(3), 839--858.
+\end{thebibliography}
+
+%----------------------------------------------------------------------------
+\appendix
+\section{Anexos}
+
+\subsection*{A.1 Balance de características antes y después de reponderar}
+
+\begin{table}[H]
+\centering
+\caption{Características de las trabajadoras del hogar y del grupo de comparación, 2015-2024}
+\label{tab:balance}
+\small
+\input{tablas/cuadro_anexo_balance.tex}
+\nota{Fuente: INEI, ENAHO 2015-2019 y 2021-2024. Medias ponderadas con el factor de expansión; la columna ``Ponderada'' usa además los pesos por puntaje de propensión. La diferencia estandarizada es la diferencia de medias dividida entre la desviación estándar combinada de ambos grupos.}
+\end{table}
+
+\subsection*{A.2 Código}
+
+Los cálculos se hicieron en R 4.6. El código está organizado en nueve scripts que se ejecutan en orden:
+
+{\sloppy
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \texttt{00\_config.R}: rutas, parámetros, historial de la RMV y función del salario nominal.
+\item \texttt{01\_preparar\_datos.R}: lectura de la ENAHO 2015-2024, definición de grupos y resultados.
+\item \texttt{02\_ponderacion.R}: pesos por puntaje de propensión y balance.
+\item \texttt{03\_funciones\_estimacion.R}: diferencias en diferencias, \textit{wild cluster bootstrap} y estudio de eventos.
+\item \texttt{04\_descriptivos.R}: figuras y cuadro descriptivo.
+\item \texttt{05\_estimaciones.R}: resultados principales y estudio de eventos.
+\item \texttt{06\_robustez.R}: especificaciones alternativas y placebo.
+\item \texttt{07\_heterogeneidad.R}: efectos por subgrupo.
+\item \texttt{08\_tablas\_latex.R}: cuadros, figura del estudio de eventos y cifras del texto.
+\end{itemize}
+}
+
+\end{document}
